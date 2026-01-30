@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeastHub - Order Your Favorite Food</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        /* Navigation Styles */
+        .navigation {
+            background: linear-gradient(90deg, #ff6b6b, #ee5a6f);
+            padding: 1rem 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .brand-logo {
+            font-size: 1.8rem;
+            color: white;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-logo::before {
+            content: "🍽️ ";
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .cart-icon {
+            position: relative;
+        }
+
+        .cart-number {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ffd93d;
+            color: #333;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* Hero Search Area */
+        .hero-search {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 6rem 8%;
+            text-align: center;
+            color: white;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .search-wrapper {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            outline: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        /* Category Pills */
+        .category-section {
+            padding: 2rem 8%;
+            background: white;
+        }
+
+        .category-pills {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pill {
+            padding: 0.7rem 1.8rem;
+            background: #f1f3f5;
+            border: 2px solid transparent;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #495057;
+            transition: all 0.3s;
+        }
+
+        .pill:hover, .pill.selected {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+            transform: scale(1.05);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 8%;
+        }
+
+        .category-block {
+            margin-bottom: 4rem;
+        }
+
+        .category-header {
+            font-size: 2rem;
+            color: #212529;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .category-header::before {
+            content: "";
+            width: 5px;
+            height: 40px;
+            background: #ff6b6b;
+            border-radius: 5px;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .item-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .item-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        /* --- MODIFIED VISUAL STYLES FOR REAL PHOTOS --- */
+        .item-visual {
+            width: 100%;
+            height: 220px;
+            object-fit: cover; /* Ensures image covers the area without distortion */
+            display: block;
+        }
+
+        .item-content {
+            padding: 1.5rem;
+        }
+
+        .item-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-desc {
+            color: #6c757d;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .item-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .btn-add {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-add:hover {
+            background: #dee2e6;
+            transform: scale(1.03);
+        }
+
+        .btn-order {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+        }
+
+        .btn-order:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(255,107,107,0.4);
+        }
+
+        /* Footer Styles */
+        .site-footer {
+            background: #212529;
+            color: #adb5bd;
+            padding: 3rem 8% 1.5rem;
+            margin-top: 4rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-column h3 {
+            color: white;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-column p, .footer-column a {
+            color: #adb5bd;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.6rem;
+            line-height: 1.6;
+        }
+
+        .footer-column a:hover {
+            color: #ff6b6b;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #495057;
+            color: #6c757d;
+        }
+
+        /* Order Page Styles */
+        .order-page {
+            display: none;
+            padding: 3rem 8%;
+            min-height: 80vh;
+        }
+
+        .order-page.show {
+            display: block;
+        }
+
+        .home-page.hide {
+            display: none;
+        }
+
+        .order-title {
+            font-size: 2.5rem;
+            color: #212529;
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .order-layout {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr;
+            gap: 2.5rem;
+        }
+
+        .order-list {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .order-list h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #212529;
+        }
+
+        .order-entry {
+            display: flex;
+            gap: 1.5rem;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid #e9ecef;
+            align-items: center;
+        }
+
+        .order-entry:last-child {
+            border-bottom: none;
+        }
+
+        /* --- MODIFIED ORDER IMAGE STYLES --- */
+        .entry-image {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 12px;
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .entry-info {
+            flex: 1;
+        }
+
+        .entry-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 0.5rem;
+        }
+
+        .entry-price {
+            font-size: 1.3rem;
+            color: #ff6b6b;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .qty-button {
+            width: 38px;
+            height: 38px;
+            border: none;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .qty-button:hover {
+            background: #ee5a6f;
+            transform: scale(1.1);
+        }
+
+        .qty-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .price-summary {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            height: fit-content;
+            position: sticky;
+            top: 110px;
+        }
+
+        .summary-header {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #212529;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .price-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: #495057;
+        }
+
+        .price-line.grand-total {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #ff6b6b;
+            padding-top: 1rem;
+            border-top: 2px solid #e9ecef;
+            margin-top: 1rem;
+        }
+
+        .order-button, .back-button {
+            width: 100%;
+            padding: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s;
+        }
+
+        .order-button {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+        }
+
+        .order-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255,107,107,0.4);
+        }
+
+        .back-button {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .back-button:hover {
+            background: #dee2e6;
+        }
+
+        @media (max-width: 768px) {
+            .order-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="home-page">
+        <nav class="navigation">
+            <div class="brand-logo">FeastHub</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#menu">Menu / Food Items</a></li>
+                <li><a href="#cart" class="cart-icon">
+                    Cart
+                    <span class="cart-number" id="cartBadge">0</span>
+                </a></li>
+            </ul>
+        </nav>
+
+        <section class="hero-search">
+            <h1 class="hero-title">Craving Something Delicious?</h1>
+            <p class="hero-subtitle">Discover amazing food from local restaurants delivered to your door</p>
+            <div class="search-wrapper">
+                <input type="text" class="search-input" id="searchField" placeholder="Search for food or restaurant...">
+            </div>
+        </section>
+
+        <section class="category-section">
+            <div class="category-pills">
+                <button class="pill selected" onclick="applyFilter('all')">All Items</button>
+                <button class="pill" onclick="applyFilter('pizza')">🍕 Pizza</button>
+                <button class="pill" onclick="applyFilter('burger')">🍔 Burger</button>
+                <button class="pill" onclick="applyFilter('biryani')">🍛 Biryani</button>
+                <button class="pill" onclick="applyFilter('dessert')">🍰 Dessert</button>
+            </div>
+        </section>
+
+        <main class="main-content">
+            <section class="category-block" data-type="pizza">
+                <h2 class="category-header">Signature Pizzas</h2>
+                <div class="items-grid">
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80" alt="Mediterranean Delight" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Mediterranean Delight</h3>
+                            <p class="item-desc">Sun-dried tomatoes, feta cheese, olives, and herbs on artisan crust</p>
+                            <div class="item-price">৳ 520</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Mediterranean Delight', 520, 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Mediterranean Delight', 520, 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80" alt="BBQ Chicken Supreme" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">BBQ Chicken Supreme</h3>
+                            <p class="item-desc">Grilled chicken, BBQ sauce, red onions, and cilantro on smoky base</p>
+                            <div class="item-price">৳ 580</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('BBQ Chicken Supreme', 580, 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('BBQ Chicken Supreme', 580, 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80" alt="Four Cheese Fusion" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Four Cheese Fusion</h3>
+                            <p class="item-desc">Mozzarella, cheddar, parmesan, and blue cheese blend perfection</p>
+                            <div class="item-price">৳ 610</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Four Cheese Fusion', 610, 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Four Cheese Fusion', 610, 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="category-block" data-type="burger">
+                <h2 class="category-header">Gourmet Burgers</h2>
+                <div class="items-grid">
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" alt="Smoky BBQ Burger" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Smoky BBQ Burger</h3>
+                            <p class="item-desc">Beef patty with smoky BBQ sauce, crispy bacon, and cheddar</p>
+                            <div class="item-price">৳ 380</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Smoky BBQ Burger', 380, 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Smoky BBQ Burger', 380, 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=600&q=80" alt="Spicy Jalapeño Burger" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Spicy Jalapeño Burger</h3>
+                            <p class="item-desc">Fiery jalapeños, pepper jack cheese, and chipotle mayo explosion</p>
+                            <div class="item-price">৳ 390</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Spicy Jalapeño Burger', 390, 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Spicy Jalapeño Burger', 390, 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80" alt="Mushroom Swiss Burger" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Mushroom Swiss Burger</h3>
+                            <p class="item-desc">Sautéed mushrooms, Swiss cheese, and garlic aioli on brioche bun</p>
+                            <div class="item-price">৳ 420</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Mushroom Swiss Burger', 420, 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Mushroom Swiss Burger', 420, 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="category-block" data-type="biryani">
+                <h2 class="category-header">Royal Biryani Collection</h2>
+                <div class="items-grid">
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=600&q=80" alt="Lucknowi Chicken Biryani" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Lucknowi Chicken Biryani</h3>
+                            <p class="item-desc">Aromatic basmati with succulent chicken, saffron, and royal spices</p>
+                            <div class="item-price">৳ 320</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Lucknowi Chicken Biryani', 320, 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Lucknowi Chicken Biryani', 320, 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1633945274407-fd2739b70560?auto=format&fit=crop&w=600&q=80" alt="Mutton Dum Biryani" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Mutton Dum Biryani</h3>
+                            <p class="item-desc">Tender mutton slow-cooked with premium spices and fragrant rice</p>
+                            <div class="item-price">৳ 450</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Mutton Dum Biryani', 450, 'https://images.unsplash.com/photo-1633945274407-fd2739b70560?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Mutton Dum Biryani', 450, 'https://images.unsplash.com/photo-1633945274407-fd2739b70560?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80" alt="Paneer Tikka Biryani" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Paneer Tikka Biryani</h3>
+                            <p class="item-desc">Grilled paneer tikka pieces layered with spiced basmati rice</p>
+                            <div class="item-price">৳ 280</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Paneer Tikka Biryani', 280, 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Paneer Tikka Biryani', 280, 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="category-block" data-type="dessert">
+                <h2 class="category-header">Heavenly Desserts</h2>
+                <div class="items-grid">
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80" alt="Triple Chocolate Cake" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Triple Chocolate Cake</h3>
+                            <p class="item-desc">Dark, milk, and white chocolate layers with ganache frosting</p>
+                            <div class="item-price">৳ 240</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Triple Chocolate Cake', 240, 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Triple Chocolate Cake', 240, 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80" alt="Caramel Swirl Sundae" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Caramel Swirl Sundae</h3>
+                            <p class="item-desc">Creamy vanilla with caramel sauce, whipped cream, and nuts</p>
+                            <div class="item-price">৳ 180</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Caramel Swirl Sundae', 180, 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Caramel Swirl Sundae', 180, 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <img src="https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80" alt="Blueberry Cheesecake" class="item-visual">
+                        <div class="item-content">
+                            <h3 class="item-title">Blueberry Cheesecake</h3>
+                            <p class="item-desc">Rich cream cheese filling with fresh blueberry compote topping</p>
+                            <div class="item-price">৳ 260</div>
+                            <div class="item-actions">
+                                <button class="action-btn btn-add" onclick="addItemToCart('Blueberry Cheesecake', 260, 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80')">Add to Cart</button>
+                                <button class="action-btn btn-order" onclick="orderNow('Blueberry Cheesecake', 260, 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80')">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h3>About FeastHub</h3>
+                    <p>Your trusted food delivery partner bringing restaurant-quality meals straight to your home. Fast, fresh, and flavorful!</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Navigation</h3>
+                    <a href="#home">Home</a>
+                    <a href="#menu">Browse Menu</a>
+                    <a href="#offers">Special Offers</a>
+                    <a href="#about">About Us</a>
+                </div>
+                <div class="footer-column">
+                    <h3>Get In Touch</h3>
+                    <p>📧 hello@feasthub.com</p>
+                    <p>📱 +880 1700-000000</p>
+                    <p>📍 Dhaka, Bangladesh</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Connect With Us</h3>
+                    <p>Follow us on social media for updates</p>
+                    <p>Facebook • Instagram • Twitter</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 FeastHub. All Rights Reserved. Made with 💚 in Bangladesh</p>
+            </div>
+        </footer>
+    </div>
+
+    <div class="order-page">
+        <h1 class="order-title">Your Order Summary</h1>
+        <div class="order-layout">
+            <div class="order-list">
+                <h2>Items in Your Order</h2>
+                <div id="orderItemsContainer">
+                    </div>
+            </div>
+
+            <div class="price-summary">
+                <h2 class="summary-header">Bill Details</h2>
+                <div class="price-line">
+                    <span>Item Subtotal:</span>
+                    <span id="itemSubtotal">৳ 0</span>
+                </div>
+                <div class="price-line">
+                    <span>Delivery Charge:</span>
+                    <span id="deliveryCharge">৳ 60</span>
+                </div>
+                <div class="price-line">
+                    <span>GST (5%):</span>
+                    <span id="gstAmount">৳ 0</span>
+                </div>
+                <div class="price-line grand-total">
+                    <span>Grand Total:</span>
+                    <span id="grandTotal">৳ 0</span>
+                </div>
+                <button class="order-button" onclick="finalizeOrder()">Proceed to Checkout</button>
+                <button class="back-button" onclick="returnToHome()">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let shoppingCart = [];
+        let checkoutItems = [];
+
+        // Renamed 'emoji' to 'imageUrl' for clarity
+        function addItemToCart(name, price, imageUrl) {
+            const existing = shoppingCart.find(item => item.name === name);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                shoppingCart.push({ name, price, imageUrl, quantity: 1 });
+            }
+            refreshCartBadge();
+            alert(`${name} has been added to your cart!`);
+        }
+
+        function orderNow(name, price, imageUrl) {
+            checkoutItems = [{ name, price, imageUrl, quantity: 1 }];
+            navigateToOrderPage();
+        }
+
+        function navigateToOrderPage() {
+            document.querySelector('.home-page').classList.add('hide');
+            document.querySelector('.order-page').classList.add('show');
+            renderOrderItems();
+            window.scrollTo(0, 0);
+        }
+
+        function returnToHome() {
+            document.querySelector('.home-page').classList.remove('hide');
+            document.querySelector('.order-page').classList.remove('show');
+            window.scrollTo(0, 0);
+        }
+
+        function renderOrderItems() {
+            const container = document.getElementById('orderItemsContainer');
+            container.innerHTML = '';
+
+            checkoutItems.forEach((item, idx) => {
+                const orderDiv = document.createElement('div');
+                orderDiv.className = 'order-entry';
+                // Updated to use IMG tag instead of text emoji
+                orderDiv.innerHTML = `
+                    <img src="${item.imageUrl}" class="entry-image" alt="${item.name}">
+                    <div class="entry-info">
+                        <div class="entry-name">${item.name}</div>
+                        <div class="entry-price">৳ ${item.price}</div>
+                        <div class="qty-controls">
+                            <button class="qty-button" onclick="reduceQuantity(${idx})">−</button>
+                            <span class="qty-value">${item.quantity}</span>
+                            <button class="qty-button" onclick="addQuantity(${idx})">+</button>
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteItem(${idx})">Remove</button>
+                `;
+                container.appendChild(orderDiv);
+            });
+            calculatePrices();
+        }
+
+        function addQuantity(idx) {
+            checkoutItems[idx].quantity++;
+            renderOrderItems();
+        }
+
+        function reduceQuantity(idx) {
+            if (checkoutItems[idx].quantity > 1) {
+                checkoutItems[idx].quantity--;
+                renderOrderItems();
+            }
+        }
+
+        function deleteItem(idx) {
+            checkoutItems.splice(idx, 1);
+            if (checkoutItems.length === 0) {
+                returnToHome();
+            } else {
+                renderOrderItems();
+            }
+        }
+
+        function calculatePrices() {
+            let subtotal = 0;
+            checkoutItems.forEach(item => {
+                subtotal += item.price * item.quantity;
+            });
+            const delivery = 60;
+            const gst = Math.round(subtotal * 0.05);
+            const total = subtotal + delivery + gst;
+            document.getElementById('itemSubtotal').textContent = `৳ ${subtotal}`;
+            document.getElementById('gstAmount').textContent = `৳ ${gst}`;
+            document.getElementById('grandTotal').textContent = `৳ ${total}`;
+        }
+
+        function refreshCartBadge() {
+            const total = shoppingCart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartBadge').textContent = total;
+        }
+
+        function finalizeOrder() {
+            alert('Order confirmed! Your delicious food will arrive soon. Thank you!');
+            checkoutItems = [];
+            returnToHome();
+        }
+
+        function applyFilter(type) {
+            const buttons = document.querySelectorAll('.pill');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            const sections = document.querySelectorAll('.category-block');
+            sections.forEach(section => {
+                if (type === 'all' || section.dataset.type === type) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        }
+
+        // Real-time search functionality
+        document.getElementById('searchField').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.item-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('.item-title').textContent.toLowerCase();
+                const description = card.querySelector('.item-desc').textContent.toLowerCase();
+                
+                if (title.includes(query) || description.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
